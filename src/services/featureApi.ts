@@ -157,6 +157,10 @@ export interface FolderItem {
     folderName: string;
     fileCount: number;
     canEdit: boolean;
+    /** Office roles that may open and manage the folder (its own, else its parent's); empty = every role. */
+    roles?: string[];
+    /** Roles set on this folder itself; empty = it follows its parent. */
+    ownRoles?: string[];
 }
 
 export interface SaveFolder {
@@ -164,6 +168,8 @@ export interface SaveFolder {
     name: string;
     /** A vessel's folder: the vessel; -1 = every vessel (administrators); none = office only. Sub-folders follow their parent. */
     vesselId?: number | null;
+    /** Administrators only: the office roles for the folder ([] = follows its parent / every role); leave out to keep them. */
+    roles?: string[] | null;
 }
 
 /** An Other Document as shown in a folder. */

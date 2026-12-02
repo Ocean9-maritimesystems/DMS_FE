@@ -7,10 +7,12 @@ import { Dialog } from 'primereact/dialog';
 import { Dropdown } from 'primereact/dropdown';
 import { InputText } from 'primereact/inputtext';
 import { InputTextarea } from 'primereact/inputtextarea';
+import { MultiSelect } from 'primereact/multiselect';
 import { SelectButton } from 'primereact/selectbutton';
 import featureApi, { FileItem, FolderDocument, FolderItem, formatSize, openApiFile } from '../../../services/featureApi';
 import dmsLifecycleService, { errorMessage } from '../../../services/DMSLifecycleService';
 import notify from '../../../services/notify';
+import authService from '../../../services/authService';
 import { formatDate } from '../../utils/formatDate';
 
 /**
@@ -238,11 +240,15 @@ const VesselDocuments: React.FC<Props> = ({ vesselId, vesselName, vesselMeta }) 
                                     <i className={isSel ? 'pi pi-folder-open' : 'pi pi-folder'} />
                                     <span className="vd-folder__name">{f.folderName}</span>
                                     {f.vesselID === -1 && <span className="vd-folder__tag" title="Company folder for every vessel">all vessels</span>}
+                                    {(f.roles?.length ?? 0) > 0 && (
+                                        <i className="pi pi-lock vd-folder__lock" aria-label={`Only for ${f.roles!.join(', ')}`}
+                                            title={`Only for ${f.roles!.join(', ')}${(f.ownRoles?.length ?? 0) === 0 ? ' (from the parent folder)' : ''}`} />
+                                    )}
                                     <span className="vd-folder__count">{counts.get(f.otherDocument_FolderID) ?? 0}</span>
                                 </button>
                                 {isSel && f.canEdit && (
                                     <span className="vd-folder__tools">
-                                        <Button icon="pi pi-pencil" text rounded size="small" aria-label="Rename folder" tooltip="Rename" onClick={() => setFolderDialog({ edit: f })} />
+                                        <Button icon="pi pi-pencil" text rounded size="small" aria-label="Edit folder" tooltip={authService.isAdmin() ? 'Rename / roles' : 'Rename'} onClick={() => setFolderDialog({ edit: f })} />
                                         <Button icon="pi pi-trash" text rounded size="small" severity="danger" aria-label="Delete folder" tooltip="Delete" onClick={() => deleteFolder(f)} />
                                     </span>
                                 )}
@@ -353,7 +359,11 @@ const VesselDocuments: React.FC<Props> = ({ vesselId, vesselName, vesselMeta }) 
     );
 };
 
-/** Creates a folder for this vessel, or renames one. */
+/**
+ * Creates a folder for this vessel, or renames one. Administrators also choose the office roles that may open and manage
+ * it (none = it follows its parent folder; every role at the top level). A top-level folder another user creates is
+ * given to that user's role by the server.
+ */
 const FolderFormDialog: React.FC<{
     vesselId: number;
     vesselName: string;
@@ -367,7 +377,27 @@ const FolderFormDialog: React.FC<{
     const [name, setName] = useState(edit?.folderName ?? '');
     const [parentId, setParentId] = useState<number | null>(edit ? edit.parentID ?? null : defaultParent);
     const [busy, setBusy] = useState(false);
+    const isAdmin = authService.isAdmin();
+    const myRole = authService.currentUser()?.role ?? '';
+    const [roles, setRoles] = useState<string[]>(edit?.ownRoles ?? []);
+    const [roleOptions, setRoleOptions] = useState<string[]>([]);
     const parents = folders.filter((f) => f.vesselID === vesselId && f.canEdit && f.otherDocument_FolderID !== edit?.otherDocument_FolderID);
+
+    useEffect(() => {
+        if (!isAdmin) return;
+        dmsLifecycleService.getApiCall<string[] | null>('HQUser/GetHQRoles')
+            .then((d) => setRoleOptions(Array.from(new Set([...(d ?? []), ...(edit?.ownRoles ?? [])])).filter(Boolean)))
+            .catch(() => setRoleOptions(edit?.ownRoles ?? []));
+    }, [isAdmin, edit]);
+
+    // What applies when no role of its own is chosen: the parent folder's roles, else every role.
+    const parentFolder = folders.find((f) => f.otherDocument_FolderID === (edit ? edit.parentID : parentId));
+    const inherited = parentFolder?.roles ?? [];
+    const rolesNote = roles.length > 0
+        ? `Only users with the role ${roles.join(', ')} (and administrators) will see and manage this folder.`
+        : inherited.length > 0
+            ? `Follows the parent folder: only ${inherited.join(', ')} (and administrators).`
+            : 'Every office role will see this folder.';
 
     const save = async () => {
         if (!name.trim()) return;
@@ -375,11 +405,11 @@ const FolderFormDialog: React.FC<{
         try {
             if (edit) {
                 await featureApi.folders.update(edit.otherDocument_FolderID, {
-                    parentId: edit.parentID ?? null, name: name.trim(), vesselId: edit.vesselID,
+                    parentId: edit.parentID ?? null, name: name.trim(), vesselId: edit.vesselID, roles: isAdmin ? roles : null,
                 });
                 onSaved(edit.otherDocument_FolderID);
             } else {
-                const r = await featureApi.folders.create({ parentId, name: name.trim(), vesselId });
+                const r = await featureApi.folders.create({ parentId, name: name.trim(), vesselId, roles: isAdmin ? roles : null });
                 onSaved(r?.id);
             }
         } catch (err) {
@@ -390,7 +420,7 @@ const FolderFormDialog: React.FC<{
     };
 
     return (
-        <Dialog className="vd-dialog" header={edit ? 'Rename folder' : `New folder for ${vesselName}`} visible onHide={onHide} style={{ width: 480, maxWidth: '96vw' }}>
+        <Dialog className="vd-dialog" header={edit ? (isAdmin ? 'Edit folder' : 'Rename folder') : `New folder for ${vesselName}`} visible onHide={onHide} style={{ width: 480, maxWidth: '96vw' }}>
             <div className="feature-form">
                 <div className="field full">
                     <label htmlFor="vf-name">Folder name</label>
@@ -405,6 +435,24 @@ const FolderFormDialog: React.FC<{
                             onChange={(e) => setParentId(e.value ?? null)} />
                         <span className="hint">The folder also appears on board after the next sync, so the crew can file documents in it.</span>
                     </div>
+                )}
+                {isAdmin ? (
+                    <div className="field full">
+                        <label htmlFor="vf-roles">Office roles</label>
+                        <MultiSelect inputId="vf-roles" value={roles} options={roleOptions.map((r) => ({ label: r, value: r }))}
+                            onChange={(e) => setRoles(e.value ?? [])} placeholder={inherited.length > 0 ? 'Same as the parent folder' : 'Every role'}
+                            display="chip" filter showClear className="vd-roles" />
+                        <span className="hint">{rolesNote}</span>
+                    </div>
+                ) : (
+                    <p className="hint vd-roles-note">
+                        <i className="pi pi-lock" aria-hidden="true" />{' '}
+                        {edit
+                            ? ((edit.roles?.length ?? 0) > 0 ? `Only for ${edit.roles!.join(', ')} (and administrators).` : 'Every office role can see this folder.')
+                            : parentId == null
+                                ? (myRole ? `Only users with your role (${myRole}) and administrators will see this folder.` : 'Every office role will see this folder.')
+                                : (inherited.length > 0 ? `Follows the parent folder: only ${inherited.join(', ')} (and administrators).` : 'Every office role will see this folder.')}
+                    </p>
                 )}
             </div>
             <div className="vd-dialog-actions">

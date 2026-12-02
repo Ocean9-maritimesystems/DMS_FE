@@ -77,8 +77,8 @@ const ApproveManual: React.FC<ApproveManualProps> = ({
                         />
                         <p id="comment-hint" className={`am-hint${needReason && !comment.trim() ? ' is-error' : ''}`}>
                             {needReason && !comment.trim()
-                                ? 'Enter the reason for sending it back. The author sees it.'
-                                : 'Optional when approving; needed when sending back.'}
+                                ? 'Please write why you are sending it back. The author will see this comment.'
+                                : 'To approve, a comment is not required. To send back, a comment is required.'}
                         </p>
                     </div>
                 </div>
@@ -103,7 +103,7 @@ const ApproveManual: React.FC<ApproveManualProps> = ({
                         <div className="approve-manual-confirm-content">
                             {pendingAction === 'approve'
                                 ? `Approve ${manualName}? It goes to the next approval step, or is released if this is the last one.`
-                                : `Send ${manualName} back to the author with your comment?`}
+                                : 'This manual will go back to the author with your comment, so they can make the changes and send it for approval again. Do you want to continue?'}
                         </div>
                         <div className="approve-manual-confirm-actions">
                             <Button label="Cancel" className="approve-manual-confirm-cancel" onClick={() => setPendingAction(null)} />

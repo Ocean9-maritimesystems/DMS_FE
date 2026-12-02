@@ -16,6 +16,8 @@ export const MANUAL_FILTERS: Record<string, { label: string }> = {
     usertoack: { label: 'Pending my acknowledgement' },
     pendingapproval: { label: 'Pending my approval' },
     underreview: { label: 'Pending my review' },
+    inapproval: { label: 'Pending approval (all manuals)' },
+    released: { label: 'Released manuals' },
 };
 
 export interface ManualDetailsProps {
@@ -26,9 +28,14 @@ export interface ManualDetailsProps {
 interface UserManualCounts {
     approvalCnt?: number;
     reviewCnt?: number;
-    ackCnt?: number;
     newCnt?: number;
     favouriteCnt?: number;
+    /** Every released manual. */
+    releasedCnt?: number;
+    /** Every manual waiting for approval at any step. */
+    pendingApprovalCnt?: number;
+    /** Released manuals still awaiting vessel acknowledgement. */
+    vslToAckCnt?: number;
 }
 
 const ManualMainPage: React.FC<ManualDetailsProps> = ({ userId }) => {
@@ -47,9 +54,11 @@ const ManualMainPage: React.FC<ManualDetailsProps> = ({ userId }) => {
     const [listRefreshKey, setListRefreshKey] = useState(0);
     const [approvalCnt, setApprovalCnt] = useState(0); 
     const [reviewCnt, setReviewCnt] = useState(0);
-    const [ackCnt, setAckCnt] = useState(0);
     const [newCnt, setNewCnt] = useState(0);
     const [favouriteCnt, setFavouriteCnt] = useState(0);
+    const [releasedCnt, setReleasedCnt] = useState(0);
+    const [pendingApprovalCnt, setPendingApprovalCnt] = useState(0);
+    const [vslToAckCnt, setVslToAckCnt] = useState(0);
     const treeViewRef = useRef<ManualsTreeViewHandle>(null);
 
     const setUserActionCounts = useCallback(() => {
@@ -58,17 +67,21 @@ const ManualMainPage: React.FC<ManualDetailsProps> = ({ userId }) => {
                 if (data) {
                     setApprovalCnt(data.approvalCnt || 0);
                     setReviewCnt(data.reviewCnt || 0);
-                    setAckCnt(data.ackCnt || 0);
                     setNewCnt(data.newCnt || 0);
                     setFavouriteCnt(data.favouriteCnt || 0);
+                    setReleasedCnt(data.releasedCnt || 0);
+                    setPendingApprovalCnt(data.pendingApprovalCnt || 0);
+                    setVslToAckCnt(data.vslToAckCnt || 0);
                 }
             })
             .catch(() => {
                 setApprovalCnt(0);
                 setReviewCnt(0);
-                setAckCnt(0);
                 setNewCnt(0);
                 setFavouriteCnt(0);
+                setReleasedCnt(0);
+                setPendingApprovalCnt(0);
+                setVslToAckCnt(0);
             });
     }, [userId]);
 
@@ -79,9 +92,11 @@ const ManualMainPage: React.FC<ManualDetailsProps> = ({ userId }) => {
     /** Quick filters above the tree (the same ?mode= values as the dashboard links). Tree setting: only the matching
      *  manuals (parents visible but disabled); list setting: the matching manuals as a list instead of the tree. */
     const filterChips = [
-        { mode: 'pendingapproval', label: 'To approve', icon: 'pi pi-check-circle', count: approvalCnt },
+        { mode: 'pendingapproval', label: 'My approval', icon: 'pi pi-check-circle', count: approvalCnt },
         { mode: 'underreview', label: 'To review', icon: 'pi pi-eye', count: reviewCnt },
-        { mode: 'usertoack', label: 'To acknowledge', icon: 'pi pi-verified', count: ackCnt },
+        { mode: 'inapproval', label: 'Pending approval', icon: 'pi pi-hourglass', count: pendingApprovalCnt },
+        { mode: 'released', label: 'Released', icon: 'pi pi-send', count: releasedCnt },
+        { mode: 'vsltoack', label: 'Vessel ack', icon: 'pi pi-flag', count: vslToAckCnt },
         { mode: 'new', label: 'New', icon: 'pi pi-plus-circle', count: newCnt },
         { mode: 'userfavorites', label: 'Favourites', icon: 'pi pi-star', count: favouriteCnt },
     ];

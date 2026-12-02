@@ -301,12 +301,12 @@ const VesselSyncDetails: React.FC<VesselSyncDetailsProps> = ({ visible, vesselId
         <span className="vs-type"><i className={`pi ${typeIcon[row.itemType] || 'pi-file'}`} />{row.itemType}</span>
     );
 
-    const titleBody = (row: VesselSyncItem) => (
+    const titleBody = (row: VesselSyncItem) => <span className="vs-title-main">{row.title || '—'}</span>;
+
+    const numberBody = (row: VesselSyncItem) => (
         <div className="vs-title">
-            <span className="vs-title-main">{row.title || '—'}</span>
-            <span className="vs-title-sub">
-                {[row.number, row.version && `v${row.version}`, row.category].filter(Boolean).join(' · ')}
-            </span>
+            <span>{row.number || '—'}</span>
+            {row.version && <span className="vs-title-sub">v{row.version}</span>}
         </div>
     );
 
@@ -457,7 +457,7 @@ const VesselSyncDetails: React.FC<VesselSyncDetailsProps> = ({ visible, vesselId
                     className="vs-table"
                     emptyMessage={cycles.length ? 'No syncs match.' : 'No syncs recorded for this vessel yet.'}
                 >
-                    <Column header="Started" body={(c: SyncCycle) => formatDateTime(c.startedUtc)} style={{ width: 180 }} />
+                    <Column header="Started" body={(c: SyncCycle) => formatDateTime(c.startedUtc)} style={{ width: 230 }} />
                     <Column header="Took" body={(c: SyncCycle) => duration(c.startedUtc, c.finishedUtc)} style={{ width: 80 }} />
                     <Column header="To vessel" body={(c: SyncCycle) => (
                         <span className="vs-type"><i className="pi pi-arrow-down" />{c.down}</span>
@@ -488,7 +488,7 @@ const VesselSyncDetails: React.FC<VesselSyncDetailsProps> = ({ visible, vesselId
                     className="vs-table"
                     emptyMessage={entries.length ? 'No sync calls match.' : 'No sync calls recorded for this vessel yet.'}
                 >
-                    <Column header="Started" body={(r: VesselSyncLogEntry) => formatDateTime(r.startedUtc)} style={{ width: 180 }} />
+                    <Column header="Started" body={(r: VesselSyncLogEntry) => formatDateTime(r.startedUtc)} style={{ width: 230 }} />
                     <Column header="Direction" body={(r: VesselSyncLogEntry) => (
                         <span className="vs-type">
                             <i className={`pi ${r.direction === 'Down' ? 'pi-arrow-down' : 'pi-arrow-up'}`} />
@@ -517,11 +517,11 @@ const VesselSyncDetails: React.FC<VesselSyncDetailsProps> = ({ visible, vesselId
                 </div>
             </div>
             <div className="vs-stats" aria-label="Summary">
-                <span><strong>{counts.total}</strong> sent</span>
-                {hasDelivery && <span><strong>{counts.onBoard}</strong> on board</span>}
-                {hasDelivery && <span className={counts.queued ? 'is-warn' : ''}><strong>{counts.queued}</strong> queued</span>}
-                <span className="is-ok"><strong>{counts.acknowledged}</strong> acknowledged</span>
-                <span className={counts.pending ? 'is-bad' : ''}><strong>{counts.pending}</strong> waiting</span>
+                <span className="vs-stat"><strong>{counts.total}</strong>Sent</span>
+                {hasDelivery && <span className="vs-stat"><strong>{counts.onBoard}</strong>On board</span>}
+                {hasDelivery && <span className={`vs-stat${counts.queued ? ' is-warn' : ''}`}><strong>{counts.queued}</strong>Queued</span>}
+                <span className="vs-stat is-ok"><strong>{counts.acknowledged}</strong>Acknowledged</span>
+                <span className={`vs-stat${counts.pending ? ' is-bad' : ''}`}><strong>{counts.pending}</strong>Waiting</span>
             </div>
         </div>
     );
@@ -531,7 +531,7 @@ const VesselSyncDetails: React.FC<VesselSyncDetailsProps> = ({ visible, vesselId
             visible={visible}
             onHide={onHide}
             header={header}
-            style={{ width: 'min(1100px, 96vw)', height: 'min(760px, 92vh)' }}
+            style={{ width: 'min(1560px, 96vw)', height: 'min(900px, 94vh)' }}
             className="vs-dialog"
             modal
             draggable={false}
@@ -549,6 +549,10 @@ const VesselSyncDetails: React.FC<VesselSyncDetailsProps> = ({ visible, vesselId
                             <i className="pi pi-search" />
                             <InputText value={search} onChange={(e) => setSearch(e.target.value)} placeholder="Search number or title" />
                         </span>
+                        <span className="vs-shown">
+                            {visibleItems.length === items.length ? `${items.length} items` : `${visibleItems.length} of ${items.length} items`}
+                        </span>
+                        <Button type="button" icon="pi pi-refresh" className="p-button-text p-button-sm" aria-label="Refresh" title="Refresh" onClick={loadItems} />
                     </div>
                     {itemsError ? (
                         <div className="vs-empty error"><i className="pi pi-exclamation-triangle" /> {itemsError}</div>
@@ -572,11 +576,13 @@ const VesselSyncDetails: React.FC<VesselSyncDetailsProps> = ({ visible, vesselId
                             emptyMessage={itemsLoading ? 'Loading…' : 'Nothing has been sent to this vessel.'}
                         >
                             <Column header="Type" body={typeBody} field="itemType" sortable style={{ width: 110 }} />
-                            <Column header="Title" body={titleBody} field="title" sortable />
-                            <Column header="Issued" field="issuedOn" sortable body={(r: VesselSyncItem) => formatDate(r.issuedOn ?? '', '')} style={{ width: 115 }} />
+                            <Column header="Number" body={numberBody} field="number" sortable style={{ width: 170 }} />
+                            <Column header="Title" body={titleBody} field="title" sortable style={{ minWidth: 260 }} />
+                            <Column header="Issued" field="issuedOn" sortable body={(r: VesselSyncItem) => formatDate(r.issuedOn ?? '', '')} style={{ width: 140 }} />
                             {hasDelivery && <Column header="On vessel" field="delivery" sortable body={deliveryBody} style={{ width: 105 }} />}
-                            <Column header="Acknowledged" body={ackBody} style={{ width: 140 }} />
-                            <Column header="Status" field="status" sortable body={(r: VesselSyncItem) => <span className={statusClass(r.status)}>{r.status}</span>} style={{ width: 160 }} />
+                            <Column header="Acknowledged" body={ackBody} style={{ width: 150 }} />
+                            <Column header="Last read" field="lastReadOn" sortable body={(r: VesselSyncItem) => r.lastReadOn ? formatDate(r.lastReadOn, '') : <span className="vs-muted">—</span>} style={{ width: 140 }} />
+                            <Column header="Status" field="status" sortable body={(r: VesselSyncItem) => <span className={statusClass(r.status)}>{r.status}</span>} style={{ width: 150 }} />
                         </DataTable>
                     )}
                 </TabPanel>

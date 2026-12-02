@@ -472,22 +472,47 @@
 
     .vs-dialog-name { font-size: 1.05rem; font-weight: 650; }
 
+    .vs-dialog-head { justify-content: space-between; padding-right: 12px; }
+
+    /* Summary tiles on the right of the header */
     .vs-stats {
         display: flex;
         flex-wrap: wrap;
-        gap: 4px 18px;
-        font-size: 0.85rem;
-        font-weight: 400;
+        gap: 8px;
+        font-size: 0.75rem;
+        font-weight: 500;
         color: var(--text-secondary);
-
-        strong { margin-right: 3px; font-size: 0.95rem; color: var(--text-primary); }
-        .is-ok strong { color: #15803d; }
-        .is-warn strong { color: #b45309; }
-        .is-bad strong { color: #b91c1c; }
+        text-transform: uppercase;
+        letter-spacing: 0.03em;
     }
 
-    .vs-tabs .p-tabview-panels { padding-top: 8px; }
-    .vs-tabs .p-tabview-panel { gap: 8px; }
+    .vs-stat {
+        display: flex;
+        flex-direction: column;
+        align-items: flex-start;
+        min-width: 96px;
+        padding: 6px 12px;
+        border: 1px solid var(--border-color);
+        border-left: 3px solid var(--border-color);
+        border-radius: 8px;
+        background: var(--bg-primary, #fff);
+
+        strong {
+            font-size: 1.25rem;
+            line-height: 1.2;
+            font-weight: 700;
+            color: var(--text-primary);
+            text-transform: none;
+            letter-spacing: 0;
+        }
+
+        &.is-ok { border-left-color: #16a34a; strong { color: #15803d; } }
+        &.is-warn { border-left-color: #d97706; strong { color: #b45309; } }
+        &.is-bad { border-left-color: #dc2626; strong { color: #b91c1c; } }
+    }
+
+    .vs-tabs .p-tabview-panels { padding-top: 10px; }
+    .vs-tabs .p-tabview-panel { gap: 10px; }
 
     .vs-toolbar {
         gap: 8px;
@@ -495,7 +520,9 @@
         .vs-type-filter .p-button { height: 32px; padding: 0 12px; font-size: 0.82rem; }
     }
 
-    .vs-search { flex: 0 1 300px; }
+    /* Search, count and refresh on the right of the toolbar */
+    .vs-search { flex: 0 1 340px; margin-left: auto; }
+    .vs-shown { font-size: 0.82rem; color: var(--text-secondary); white-space: nowrap; }
     .vs-search .p-inputtext { height: 32px; font-size: 0.85rem; }
 
     .vs-history-facts {
@@ -514,13 +541,13 @@
 
     /* Compact rows, header kept on top while scrolling */
     .vs-table.p-datatable {
-        font-size: 0.85rem;
+        font-size: 0.95rem;
 
         .p-datatable-thead > tr > th {
             padding: 7px 10px;
             background: var(--bg-secondary);
             color: var(--text-secondary);
-            font-size: 0.75rem;
+            font-size: 0.8rem;
             font-weight: 700;
             letter-spacing: 0.03em;
             text-transform: uppercase;
@@ -529,7 +556,7 @@
         }
 
         .p-datatable-tbody > tr > td {
-            padding: 6px 10px;
+            padding: 8px 10px;
             border-bottom: 1px solid var(--border-color);
             vertical-align: middle;
         }
@@ -551,15 +578,15 @@
 
     .vs-title { gap: 0; }
     .vs-title-main { font-weight: 600; line-height: 1.3; }
-    .vs-title-sub { font-size: 0.75rem; line-height: 1.3; }
-    .vs-type { font-size: 0.82rem; }
-    .vs-pill { padding: 1px 8px; font-size: 0.72rem; }
+    .vs-title-sub { font-size: 0.82rem; line-height: 1.3; }
+    .vs-type { font-size: 0.92rem; }
+    .vs-pill { padding: 1px 8px; font-size: 0.8rem; }
 
     .vs-ack {
         display: inline-flex;
         align-items: center;
         gap: 8px;
-        font-size: 0.8rem;
+        font-size: 0.88rem;
         white-space: nowrap;
     }
 

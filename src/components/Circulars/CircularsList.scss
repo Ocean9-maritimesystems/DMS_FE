@@ -842,6 +842,15 @@
         border: 0 !important;
         border-bottom: 1px solid #edf1f5 !important;
         color: #475569;
+        vertical-align: top;
+    }
+
+    /* Remarks (last column): the full text, wrapped onto more lines, never cut with "…". */
+    .p-datatable-tbody > tr > td:last-child {
+        white-space: pre-wrap !important;
+        overflow: visible !important;
+        text-overflow: clip !important;
+        overflow-wrap: anywhere;
     }
 
     .p-datatable-emptymessage {
@@ -1273,4 +1282,15 @@
             }
         }
     }
+}
+
+/* Circular list: the edit button of a circular that cannot be edited (released or cancelled) is a grey lock. */
+.row-action-wrap.is-locked { cursor: not-allowed; }
+.p-button.row-action-locked:disabled {
+    opacity: 1 !important;
+    color: #b6c0cc !important;
+    background: transparent !important;
+    pointer-events: none;
+
+    .p-button-icon { font-size: 0.85rem; }
 }

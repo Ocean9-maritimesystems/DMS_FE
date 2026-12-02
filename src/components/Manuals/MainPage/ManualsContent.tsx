@@ -371,6 +371,7 @@ const ManualsContent: React.FC<ManualDetailsProps> = ({userId, onRefreshTree})  
         <Dialog
             header={'Compare Version : ' + headerText}
             visible={visibleCompareVersionDetailsDialog}
+            className="compare-details-dialog"
             style={{ width: '90%', minWidth: '90vh', height: '100%' }}
             contentStyle={{ padding: '0.5rem', backgroundColor: '#e5eefbff' }}
             headerStyle={{ backgroundColor: '#d2e3f9ff', borderBottom: '3px solid blue' }}

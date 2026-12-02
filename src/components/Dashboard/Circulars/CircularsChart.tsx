@@ -293,7 +293,9 @@ const CircularsChart: React.FC<CircularsChartProps> = ({ circularType }) => {
                 <SelectButton 
                     value={chartType} 
                     options={chartTypeOptions} 
-                    onChange={(e) => setChartType(e.value)}
+                    allowEmpty={false}
+                    // Clicking the chart type already shown gives no value: keep that chart.
+                    onChange={(e) => e.value && setChartType(e.value)}
                     optionValue="value"
                     itemTemplate={(option) => <i className={option.icon} title={option.label}></i>}
                 />

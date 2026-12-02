@@ -706,3 +706,58 @@
 
     .mf-editor { min-height: 0; }
 }
+
+/* Add / Edit manual dialog: everything fits in the dialog (92% of the window). The status bar, fields and options keep
+   their size and the editor takes the rest, toolbar and text included, so nothing goes below the dialog's bottom edge.
+   On a very short window the form scrolls instead of cutting the editor. */
+.manual-edit-dialog.p-dialog {
+    max-height: 92vh;
+
+    .p-dialog-content {
+        min-height: 0 !important;
+        flex: 1 1 auto;
+        display: flex;
+        flex-direction: column;
+        overflow: hidden;
+    }
+
+    .p-dialog-content > .add-edit-manual-form.mf {
+        flex: 1 1 auto;
+        height: auto;
+        min-height: 0 !important;
+        overflow-y: auto;
+        gap: 0.75rem;
+
+        > * { flex-shrink: 0; }
+
+        .mf-content {
+            flex: 1 1 auto;
+            min-height: 300px;
+        }
+
+        .mf-editor {
+            flex: 1 1 auto;
+            min-height: 0;
+            display: flex;
+            flex-direction: column;
+
+            /* Jodit sets fixed pixel heights inline; here they follow the space left in the dialog. */
+            > div, .jodit-react-container { flex: 1 1 auto; min-height: 0; display: flex; flex-direction: column; }
+            .jodit-container {
+                flex: 1 1 auto;
+                height: 100% !important;
+                min-height: 0 !important;
+                display: flex;
+                flex-direction: column;
+            }
+            .jodit-toolbar__box, .jodit-status-bar { flex: 0 0 auto; }
+            .jodit-workplace {
+                flex: 1 1 auto;
+                height: auto !important;
+                min-height: 0 !important;
+                overflow: hidden;
+            }
+            .jodit-wysiwyg { height: 100% !important; overflow-y: auto; }
+        }
+    }
+}

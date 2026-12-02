@@ -339,8 +339,9 @@ const ManualsTreeView = forwardRef<ManualsTreeViewHandle, ManualsTreeViewProps>(
         if (target) dispatch(setSelectedManualNodeObj(target));
     };
 
-    const onSearchChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-        const value = e.target.value;
+    const onSearchChange = (e: React.ChangeEvent<HTMLInputElement>) => applySearch(e.target.value);
+
+    const applySearch = (value: string) => {
         setSearchValue(value);
 
         if (value.trim() === '') {
@@ -350,7 +351,26 @@ const ManualsTreeView = forwardRef<ManualsTreeViewHandle, ManualsTreeViewProps>(
             const filtered = filterTree(allNodes, value);
             setNodes(filtered);
             expandAll();
+            // The manual on the right must be one of the results: when the search hides it, open the first match
+            // (or show nothing when nothing matches).
+            const stillShown = selectedNodeKey != null && findNode(filtered, selectedNodeKey);
+            if (!stillShown) {
+                const firstMatch = firstSelectable(filtered);
+                setSelectedNodeKey(firstMatch?.key ?? null);
+                setSelectedNodeLabel(firstMatch ? firstMatch.label : null);
+                dispatch(setSelectedManualNodeObj(firstMatch));
+            }
         }
+    };
+
+    /** The first manual that can be opened (parents shown only for context are skipped). */
+    const firstSelectable = (list: TreeNode[]): TreeNodeData | null => {
+        for (const n of list) {
+            if (n.selectable !== false) return n as TreeNodeData;
+            const hit = n.children ? firstSelectable(n.children) : null;
+            if (hit) return hit;
+        }
+        return null;
     };
 
     const onNodeSelect = (event: TreeNodeClickEvent) => {
@@ -482,7 +502,14 @@ const ManualsTreeView = forwardRef<ManualsTreeViewHandle, ManualsTreeViewProps>(
                         aria-label="Search manuals"
                         value={searchValue}
                         onChange={onSearchChange}
+                        onKeyDown={(e) => { if (e.key === 'Escape' && searchValue) applySearch(''); }}
                     />
+                    {searchValue && (
+                        <button type="button" className="tree-search__clear" aria-label="Clear search" title="Clear search"
+                            onClick={() => applySearch('')}>
+                            <i className="pi pi-times" aria-hidden="true" />
+                        </button>
+                    )}
                 </span>
                 <div className="tree-tools">
                     <Button icon="pi pi-angle-double-down" className="tree-tool-btn" text tooltip="Expand all" tooltipOptions={{ position: 'bottom' }}

@@ -16,8 +16,11 @@ import notify from '../../services/notify';
 import { formatDate, formatDateTime } from '../utils/formatDate';
 import './Features.scss';
 
+/** The "All" options' value (no filter). */
+const ALL = 'all';
+
 const ITEM_OPTIONS = [
-    { label: 'All', value: null },
+    { label: 'All', value: ALL }, // not null or '': the Dropdown returns the whole option for an empty value
     { label: 'Manuals', value: 'Manual' },
     { label: 'Circulars', value: 'Circular' },
     { label: 'Alerts', value: 'Alert' },
@@ -112,9 +115,9 @@ const PendingAckTab: React.FC = () => {
             <div className="feature-card">
                 <div className="feature-toolbar" style={{ marginBottom: 8 }}>
                     <strong>{view === 'office' ? 'Office users' : vesselId ? summary.find((s) => s.vesselID === vesselId)?.vesselName : 'All vessels'}</strong>
-                    <Dropdown value={itemType} options={ITEM_OPTIONS} onChange={(e) => setItemType(e.value)} />
-                    <Dropdown value={rank} options={[{ label: view === 'office' ? 'All roles' : 'All ranks', value: null }, ...ranks.map((r) => ({ label: r, value: r }))]}
-                        onChange={(e) => setRank(e.value)} />
+                    <Dropdown value={itemType ?? ALL} options={ITEM_OPTIONS} onChange={(e) => setItemType(e.value === ALL ? null : e.value)} />
+                    <Dropdown value={rank ?? ALL} options={[{ label: view === 'office' ? 'All roles' : 'All ranks', value: ALL }, ...ranks.map((r) => ({ label: r, value: r }))]}
+                        onChange={(e) => setRank(e.value === ALL ? null : e.value)} />
                     <span style={{ display: 'inline-flex', alignItems: 'center', gap: 6 }}>
                         <Checkbox inputId="pa-overdue" checked={overdueOnly} onChange={(e) => setOverdueOnly(!!e.checked)} />
                         <label htmlFor="pa-overdue">Overdue only</label>

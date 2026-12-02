@@ -1,3 +1,23 @@
+/* Compare dialog: the content fills the dialog and the text area scrolls (not the dialog). */
+.compare-details-dialog.p-dialog {
+    display: flex;
+    flex-direction: column;
+
+    .p-dialog-content {
+        flex: 1 1 auto;
+        min-height: 0;
+        display: flex;
+        flex-direction: column;
+        overflow: hidden;
+    }
+
+    .compare-version-details {
+        flex: 1 1 auto;
+        min-height: 0;
+        height: auto;
+    }
+}
+
 .compare-version-details {
     display: flex;
     flex-direction: column;
@@ -11,6 +31,24 @@
     border: 1.5px solid #b0b0b0;
     overflow-y: hidden;
     overflow-x: hidden;
+
+    .compare-body {
+        flex: 1 1 auto;
+        min-height: 0;
+        display: flex;
+        flex-direction: column;
+        width: 100%;
+    }
+
+    .compare-scroll {
+        flex: 1 1 auto;
+        min-height: 0;
+        overflow-y: auto;
+        border: 1.5px solid #251414;
+    }
+
+    /* Single-file view (ViewCompareManualDetails) */
+    .compare-content { min-height: 0; }
 
     .compare-content {
         flex: 1;

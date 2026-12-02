@@ -199,9 +199,9 @@ const DashboardOverview: React.FC<DashboardOverviewProps> = ({ userId }) => {
     const n = (v: number | undefined, load: Load<unknown>) => (load.data ? (v ?? 0).toLocaleString() : load.failed ? '–' : '…');
 
     const manualTiles = [
-        { label: 'Released manuals', value: n(released, manuals), icon: 'pi pi-book', tone: 'ok', hint: 'Manuals released to the fleet', go: () => navigate('/manuals') },
+        { label: 'Released manuals', value: n(released, manuals), icon: 'pi pi-book', tone: 'ok', hint: 'Manuals released to the fleet', go: () => navigate('/manuals?mode=released') },
         { label: 'Drafts', value: n(drafts, manuals), icon: 'pi pi-pencil', tone: 'muted', hint: 'Manuals still being prepared', go: () => navigate('/manuals?mode=new') },
-        { label: 'Pending approval', value: n(pending, manuals), icon: 'pi pi-hourglass', tone: 'warn', hint: 'Manuals waiting for approval (anyone’s)', go: () => navigate('/manuals?mode=pendingapproval') },
+        { label: 'Pending approval', value: n(pending, manuals), icon: 'pi pi-hourglass', tone: 'warn', hint: 'Manuals waiting for approval (anyone’s)', go: () => navigate('/manuals?mode=inapproval') },
         { label: 'Awaiting vessel ack', value: n(vesselAck, manuals), icon: 'pi pi-send', tone: 'info', hint: 'Released manuals that vessels have not acknowledged yet', go: () => navigate('/manuals?mode=vsltoack') },
     ];
     const circularTiles = [
@@ -219,8 +219,8 @@ const DashboardOverview: React.FC<DashboardOverviewProps> = ({ userId }) => {
 
     const statusParts = [
         { label: 'Drafts', count: drafts, tone: 'muted', go: () => navigate('/manuals?mode=new') },
-        { label: 'Pending approval', count: pending, tone: 'warn', go: () => navigate('/manuals?mode=pendingapproval') },
-        { label: 'Released', count: released, tone: 'ok', go: () => navigate('/manuals') },
+        { label: 'Pending approval', count: pending, tone: 'warn', go: () => navigate('/manuals?mode=inapproval') },
+        { label: 'Released', count: released, tone: 'ok', go: () => navigate('/manuals?mode=released') },
     ];
 
     // ---- fleet

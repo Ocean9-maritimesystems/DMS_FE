@@ -104,7 +104,11 @@ const LINK_HELP: Record<string, string> = {
  * Features 3 and 7 on a circular / alert: days to acknowledge, "valid until", the manuals it amends or refers to,
  * and cancel / supersede. Shown in the circular's detail pane.
  */
-const CircularExtrasPanel: React.FC<{ circularId: number; canEdit?: boolean; onChanged?: () => void }> = ({ circularId, canEdit = true, onChanged }) => {
+/**
+ * status: the circular's status as the list shows it. When it changes (for example the circular was released from the
+ * edit form) the panel loads again, so it never offers "Release" for a circular that is already released.
+ */
+const CircularExtrasPanel: React.FC<{ circularId: number; status?: string; canEdit?: boolean; onChanged?: () => void }> = ({ circularId, status, canEdit = true, onChanged }) => {
     const [extras, setExtras] = useState<CircularExtras | null>(null);
     const [ackDays, setAckDays] = useState<number | null>(null);
     const [validUntil, setValidUntil] = useState<Date | null>(null);
@@ -125,7 +129,7 @@ const CircularExtrasPanel: React.FC<{ circularId: number; canEdit?: boolean; onC
         }
     }, [circularId]);
 
-    useEffect(() => { load(); }, [load]);
+    useEffect(() => { load(); }, [load, status]);
 
     if (!extras) return null;
 
@@ -156,7 +160,8 @@ const CircularExtrasPanel: React.FC<{ circularId: number; canEdit?: boolean; onC
     };
 
     const cancelled = extras.status === 'Cancelled';
-    const isDraft = extras.status === 'Draft';
+    // A draft only while both agree: the list may already know it was released before this panel has reloaded.
+    const isDraft = extras.status === 'Draft' && (!status || status.toLowerCase() === 'draft');
     const expired = !!extras.validUntil && new Date(extras.validUntil) < new Date(new Date().toDateString());
 
     return (

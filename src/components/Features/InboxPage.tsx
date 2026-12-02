@@ -11,8 +11,11 @@ import { notifyInboxChanged } from './useInboxCount';
 import InboxPreview from './InboxPreview';
 import './Features.scss';
 
+/** The "All" option's value (no filter). */
+const ALL = 'all';
+
 const TYPE_OPTIONS = [
-    { label: 'All types', value: null },
+    { label: 'All types', value: ALL }, // not null or '': the Dropdown returns the whole option for an empty value
     { label: 'Manuals', value: 'Manual' },
     { label: 'Circulars', value: 'Circular' },
     { label: 'Alerts', value: 'Alert' },
@@ -119,7 +122,7 @@ const InboxPage: React.FC = () => {
                             All
                         </button>
                     </div>
-                    <Dropdown className="inbox-type" value={itemType} options={TYPE_OPTIONS} onChange={(e) => setItemType(e.value)} placeholder="All types" />
+                    <Dropdown className="inbox-type" value={itemType ?? ALL} options={TYPE_OPTIONS} onChange={(e) => setItemType(e.value === ALL ? null : e.value)} placeholder="All types" />
                     <span className="inbox-search">
                         <i className="pi pi-search" aria-hidden="true" />
                         <InputText value={search} onChange={(e) => setSearch(e.target.value)} placeholder="Search titles" aria-label="Search titles" />

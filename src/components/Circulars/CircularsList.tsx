@@ -559,9 +559,13 @@ const CircularsList: React.FC<CircularsListProps> = ({ userId, calledMode, focus
                     
                     <span className="row-actions" onClick={stop}>
                         {/* A plain title on a wrapper: PrimeReact's tooltip on a disabled button breaks when the button changes. */}
-                        <span title={canEditCircular(circular) ? 'Edit' : 'Released or cancelled: cannot be edited'} className="row-action-wrap">
-                            <Button icon="pi pi-pencil" className="p-button-text p-button-rounded p-button-sm" onClick={() => handleEdit(circular.ciR_MasterID)}
-                                disabled={!canEditCircular(circular)} aria-label="Edit" />
+                        {/* Only a draft can be edited: other circulars show a grey lock instead of the pencil, so it does not look clickable. */}
+                        <span title={canEditCircular(circular) ? 'Edit' : 'Locked: a released or cancelled circular cannot be edited'}
+                            className={`row-action-wrap${canEditCircular(circular) ? '' : ' is-locked'}`}>
+                            <Button icon={canEditCircular(circular) ? 'pi pi-pencil' : 'pi pi-lock'}
+                                className={`p-button-text p-button-rounded p-button-sm${canEditCircular(circular) ? '' : ' row-action-locked'}`}
+                                onClick={() => handleEdit(circular.ciR_MasterID)}
+                                disabled={!canEditCircular(circular)} aria-label={canEditCircular(circular) ? 'Edit' : 'Locked, cannot be edited'} />
                         </span>
                         <Button icon={downloadingId === circular.ciR_MasterID ? 'pi pi-spin pi-spinner' : 'pi pi-download'} className="p-button-text p-button-rounded p-button-sm" onClick={() => handleDownload(circular.ciR_MasterID)} disabled={!hasAttachment(circular) || downloadingId === circular.ciR_MasterID} tooltip={hasAttachment(circular) ? 'Download attachment' : 'No attachment'} tooltipOptions={{ position: 'top' }} aria-label={hasAttachment(circular) ? 'Download attachment' : 'No attachment'} />
                         <Button icon="pi pi-history" className="p-button-text p-button-rounded p-button-sm" onClick={() => handleLog(circular.ciR_MasterID)} tooltip="Activity log" tooltipOptions={{ position: 'top' }} aria-label="Activity log" />
@@ -1000,7 +1004,7 @@ const CircularsList: React.FC<CircularsListProps> = ({ userId, calledMode, focus
                                         <p>{selectedCircular.remarks}</p>
                                     </div>
                                 )}
-                                <CircularExtrasPanel circularId={selectedCircular.ciR_MasterID}
+                                <CircularExtrasPanel circularId={selectedCircular.ciR_MasterID} status={selectedCircular.statusString}
                                     onChanged={() => { fetchCirculars(); LoadTreeNodeData(); }} />
                                 {/* Acknowledgement counts on one line */}
                                 <div className="circular-summary-line" aria-label="Acknowledgement counts">

@@ -19,7 +19,10 @@ export type CircularsLogData = {
 const formatDate = (dateStr?: string) => {
     if (!dateStr) return "-";
     try {
-        return new Date(dateStr).toLocaleString();
+        // Short and the same for everyone: "30 Oct 2026, 16:41".
+        return new Date(dateStr).toLocaleString('en-GB', {
+            day: '2-digit', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit', hour12: false,
+        });
     } catch {
         return dateStr;
     }
@@ -57,6 +60,13 @@ const normalizeLogResponse = (response: unknown): CircularsLogData[] => {
     });
 };
 
+/** A short cell: one line, cut with "…" when too long, the full text on hover. */
+const cell = (field: keyof CircularsLogData) => (row: CircularsLogData) => {
+    const value = row[field];
+    const text = value == null || value === '' ? '–' : String(value);
+    return <span title={text} style={{ display: 'block', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{text}</span>;
+};
+
 const CircularsLogDetails: React.FC<CircularsLogProps> = ({ selectedCIR_MasterID }) => {
     const [logDetails, setLogDetails] = useState<CircularsLogData[]>([]);
     const [loading, setLoading] = useState<boolean>(false);
@@ -92,19 +102,23 @@ const CircularsLogDetails: React.FC<CircularsLogProps> = ({ selectedCIR_MasterID
                 sortOrder={-1}
                 className="manual-list circular-log-table"
                 style={{ width: '100%' }}
-                tableStyle={{ minWidth: '900px' }}
+                // Fixed widths: date, user and role stay narrow; the remarks get the rest and wrap onto more lines.
+                tableStyle={{ minWidth: '860px', tableLayout: 'fixed' }}
                 emptyMessage={
                     <span className="circular-log-empty">
                         No data found.
                     </span>
                 }
             >
-                <Column field="Logdate" header="Log Date" body={(row: CircularsLogData) => formatDate(row.Logdate)} sortable />
-                <Column field="UserId" header="User ID" sortable />
-                <Column field="UserName" header="User Name" />
-                <Column field="UserRole" header="User Role" />
-                <Column field="Activity" header="Activity" />
-                <Column field="Remarks" header="Remarks" />
+                <Column field="Logdate" header="Log Date" body={(row: CircularsLogData) => formatDate(row.Logdate)} sortable
+                    style={{ width: '150px' }} bodyStyle={{ whiteSpace: 'nowrap' }} />
+                <Column field="UserId" header="User ID" sortable style={{ width: '90px' }} body={cell('UserId')} />
+                <Column field="UserName" header="User Name" style={{ width: '130px' }} body={cell('UserName')} />
+                <Column field="UserRole" header="User Role" style={{ width: '110px' }} body={cell('UserRole')} />
+                <Column field="Activity" header="Activity" style={{ width: '170px' }} body={cell('Activity')} />
+                <Column field="Remarks" header="Remarks"
+                    bodyStyle={{ whiteSpace: 'pre-wrap', overflowWrap: 'anywhere', overflow: 'visible', textOverflow: 'clip' }}
+                    body={(row: CircularsLogData) => row.Remarks || '–'} />
             </DataTable>
         </div>
     );
