@@ -48,7 +48,7 @@ const ManualMainPage: React.FC<ManualDetailsProps> = ({ userId }) => {
     const filter = MANUAL_FILTERS[filterMode];
     const filterLabel = filter?.label;
     // Settings (gear icon in the header): filter the tree, or show the matching manuals as a list in place of the tree.
-    const [linkView] = useManualLinkView();
+    const [linkView, setLinkView] = useManualLinkView();
     const treeFilterMode = filter && linkView === 'tree' ? filterMode : undefined;
     const showList = !!filter && linkView === 'grid';
     const [listRefreshKey, setListRefreshKey] = useState(0);
@@ -135,6 +135,17 @@ const ManualMainPage: React.FC<ManualDetailsProps> = ({ userId }) => {
                     {filter && (
                         <div className="tree-filter-bar" role="status">
                             <span><i className="pi pi-filter" /> Showing: <strong>{filterLabel}</strong></span>
+                            {/* How the matching manuals are shown: in the tree (others hidden) or as a list. Kept for next time. */}
+                            <span className="tree-view-toggle" role="group" aria-label="Show the matching manuals as">
+                                <button type="button" className={linkView === 'tree' ? 'is-on' : ''} aria-pressed={linkView === 'tree'}
+                                    title="Show as a tree" onClick={() => setLinkView('tree')}>
+                                    <i className="pi pi-sitemap" aria-hidden="true" />
+                                </button>
+                                <button type="button" className={linkView === 'grid' ? 'is-on' : ''} aria-pressed={linkView === 'grid'}
+                                    title="Show as a list" onClick={() => setLinkView('grid')}>
+                                    <i className="pi pi-list" aria-hidden="true" />
+                                </button>
+                            </span>
                             <button type="button" onClick={clearFilter}>Show all manuals</button>
                         </div>
                     )}

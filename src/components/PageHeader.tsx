@@ -2,13 +2,11 @@ import React, { useEffect, useRef, useState } from 'react';
 import { NavLink, useLocation, useNavigate, useSearchParams } from 'react-router-dom';
 import { Dropdown } from 'primereact/dropdown';
 import { OverlayPanel } from 'primereact/overlaypanel';
-import { SelectButton } from 'primereact/selectbutton';
 import ChangePasswordDialog from './Account/ChangePasswordDialog';
 import { useInboxCount } from './Features/useInboxCount';
 import { useTheme } from '../contexts/ThemeContext';
 import authService from '../services/authService';
 import { COMPANY_NAME, ENV_LABEL } from '../config/appConfig';
-import { MANUAL_LINK_VIEW_OPTIONS, useManualLinkView } from '../config/manualLinkView';
 import { forgetSearch, readSearchReturn, SearchReturn } from '../config/searchReturn';
 import './PageHeader.scss';
 import './Features/Features.scss';
@@ -58,7 +56,6 @@ const PageHeader: React.FC<PageHeaderProps> = ({ title, subContent, actions }) =
   const path = pathname.toLowerCase();
   const navigate = useNavigate();
   const [searchParams] = useSearchParams();
-  const [manualLinkView, setManualLinkView] = useManualLinkView();
   const settingsRef = useRef<OverlayPanel>(null);
   const userMenuRef = useRef<OverlayPanel>(null);
   const [changePasswordOpen, setChangePasswordOpen] = useState(false);
@@ -165,20 +162,6 @@ const PageHeader: React.FC<PageHeaderProps> = ({ title, subContent, actions }) =
               aria-labelledby="theme-label"
               appendTo="self"
             />
-          </div>
-          <div className="setting-row">
-            <span className="setting-label" id="manual-link-view-label">Manual links open as</span>
-            <SelectButton
-              value={manualLinkView}
-              options={MANUAL_LINK_VIEW_OPTIONS}
-              onChange={(e) => e.value && setManualLinkView(e.value)}
-              aria-labelledby="manual-link-view-label"
-            />
-            <small className="setting-help">
-              {manualLinkView === 'tree'
-                ? 'The Manuals tree shows only the matching manuals.'
-                : 'The matching manuals show as a list in place of the tree.'}
-            </small>
           </div>
         </OverlayPanel>
         <div className="header-user">

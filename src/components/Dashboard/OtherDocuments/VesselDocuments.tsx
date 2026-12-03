@@ -7,7 +7,6 @@ import { Dialog } from 'primereact/dialog';
 import { Dropdown } from 'primereact/dropdown';
 import { InputText } from 'primereact/inputtext';
 import { InputTextarea } from 'primereact/inputtextarea';
-import { MultiSelect } from 'primereact/multiselect';
 import { SelectButton } from 'primereact/selectbutton';
 import featureApi, { FileItem, FolderDocument, FolderItem, formatSize, openApiFile } from '../../../services/featureApi';
 import dmsLifecycleService, { errorMessage } from '../../../services/DMSLifecycleService';
@@ -438,11 +437,32 @@ const FolderFormDialog: React.FC<{
                 )}
                 {isAdmin ? (
                     <div className="field full">
-                        <label htmlFor="vf-roles">Office roles</label>
-                        <MultiSelect inputId="vf-roles" value={roles} options={roleOptions.map((r) => ({ label: r, value: r }))}
-                            onChange={(e) => setRoles(e.value ?? [])} placeholder={inherited.length > 0 ? 'Same as the parent folder' : 'Every role'}
-                            display="chip" filter showClear className="vd-roles" />
-                        <span className="hint">{rolesNote}</span>
+                        {/* The roles as toggle chips: nothing ticked = every role (or the parent folder's roles). */}
+                        <div className="vd-roles__head">
+                            <span id="vf-roles-label" className="vd-roles__label">Who can see this folder</span>
+                            {roles.length > 0 && (
+                                <button type="button" className="vd-roles__clear" onClick={() => setRoles([])}>
+                                    {inherited.length > 0 ? 'Same as parent' : 'Every role'}
+                                </button>
+                            )}
+                        </div>
+                        <div className="vd-roles" role="group" aria-labelledby="vf-roles-label">
+                            {roleOptions.length === 0 && <span className="hint">Loading roles…</span>}
+                            {roleOptions.map((r) => {
+                                const on = roles.includes(r);
+                                return (
+                                    <button key={r} type="button" className={`vd-role${on ? ' is-on' : ''}`} aria-pressed={on}
+                                        onClick={() => setRoles((cur) => (on ? cur.filter((x) => x !== r) : [...cur, r]))}>
+                                        <i className={on ? 'pi pi-check' : 'pi pi-plus'} aria-hidden="true" />
+                                        {r}
+                                    </button>
+                                );
+                            })}
+                        </div>
+                        <span className={`vd-roles__note${roles.length > 0 || inherited.length > 0 ? ' is-limited' : ''}`}>
+                            <i className={roles.length > 0 || inherited.length > 0 ? 'pi pi-lock' : 'pi pi-users'} aria-hidden="true" />
+                            {rolesNote}
+                        </span>
                     </div>
                 ) : (
                     <p className="hint vd-roles-note">
@@ -583,7 +603,15 @@ const NewDocumentDialog: React.FC<{
     };
 
     return (
-        <Dialog className="vd-dialog" header={`New document – ${vesselName}`} visible onHide={onHide} style={{ width: 720, maxWidth: '96vw' }}>
+        <Dialog className="vd-dialog vd-dialog--doc" header={`New document – ${vesselName}`} visible onHide={onHide}
+            style={{ width: 720, maxWidth: '96vw' }}
+            /* In the dialog's footer, so Save stays in view while the form scrolls. */
+            footer={(
+                <div className="vd-dialog-actions">
+                    <Button label="Cancel" text onClick={onHide} disabled={busy} />
+                    <Button label="Save document" icon="pi pi-check" loading={busy} onClick={save} />
+                </div>
+            )}>
             <div className="feature-form">
                 <div className="field full">
                     <label id="nd-where">Where it is kept</label>
@@ -596,6 +624,20 @@ const NewDocumentDialog: React.FC<{
                             ? <span>Sent to <strong>{vesselName}</strong> with the next sync; the crew sees it on board.</span>
                             : <span>Saved at the office only. It is <strong>not sent</strong> to {vesselName}.</span>}
                     </span>
+                </div>
+                <div className="field">
+                    <label>Document type</label>
+                    <Dropdown value={typeId} options={types} optionLabel="documentType" optionValue="otherDocument_TypeID" filter
+                        onChange={(e) => chooseType(e.value)} placeholder={typesLoading ? 'Loading types…' : 'Choose the type'} disabled={typesLoading} />
+                </div>
+                <div className="field">
+                    <label htmlFor="nd-no">Document number</label>
+                    <InputText id="nd-no" value={number} onChange={(e) => setNumber(e.target.value)} maxLength={50}
+                        placeholder={numberLoading ? 'Getting the next number…' : 'Filled in when you choose the type'} />
+                </div>
+                <div className="field full">
+                    <label htmlFor="nd-title">Title</label>
+                    <InputText id="nd-title" value={title} onChange={(e) => setTitle(e.target.value)} maxLength={500} />
                 </div>
                 <div className="field full">
                     <label>Folder</label>
@@ -615,20 +657,6 @@ const NewDocumentDialog: React.FC<{
                         </div>
                     </>
                 )}
-                <div className="field">
-                    <label>Document type</label>
-                    <Dropdown value={typeId} options={types} optionLabel="documentType" optionValue="otherDocument_TypeID" filter
-                        onChange={(e) => chooseType(e.value)} placeholder={typesLoading ? 'Loading types…' : 'Choose the type'} disabled={typesLoading} />
-                </div>
-                <div className="field">
-                    <label htmlFor="nd-no">Document number</label>
-                    <InputText id="nd-no" value={number} onChange={(e) => setNumber(e.target.value)} maxLength={50}
-                        placeholder={numberLoading ? 'Getting the next number…' : 'Filled in when you choose the type'} />
-                </div>
-                <div className="field full">
-                    <label htmlFor="nd-title">Title</label>
-                    <InputText id="nd-title" value={title} onChange={(e) => setTitle(e.target.value)} maxLength={500} />
-                </div>
                 <div className="field">
                     <label htmlFor="nd-status">Status</label>
                     <InputText id="nd-status" value={status} onChange={(e) => setStatus(e.target.value)} maxLength={50} />
@@ -662,10 +690,6 @@ const NewDocumentDialog: React.FC<{
                             disabled={busy || files.length >= MAX_DOCUMENT_FILES} onClick={() => fileInput.current?.click()} />
                     </div>
                 </div>
-            </div>
-            <div className="vd-dialog-actions">
-                <Button label="Cancel" text onClick={onHide} />
-                <Button label="Save document" icon="pi pi-check" loading={busy} onClick={save} />
             </div>
         </Dialog>
     );

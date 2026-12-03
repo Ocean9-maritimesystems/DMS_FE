@@ -91,26 +91,31 @@ const ApproveManual: React.FC<ApproveManualProps> = ({
             </div>
             {pendingAction && (
                 <div className="confirm-overlay approve-manual-confirm-overlay" role="presentation">
-                    <div className="confirm-popup approve-manual-confirm-popup" role="dialog" aria-modal="true" aria-labelledby="approve-manual-confirm-title">
+                    <div className={`confirm-popup approve-manual-confirm-popup ${pendingAction === 'approve' ? 'is-approve' : 'is-sendback'}`}
+                        role="dialog" aria-modal="true" aria-labelledby="approve-manual-confirm-title" aria-describedby="approve-manual-confirm-text">
                         <div className="approve-manual-confirm-header">
                             <span className="approve-manual-confirm-icon" aria-hidden="true">
-                                <i className="pi pi-exclamation-triangle" />
+                                <i className={pendingAction === 'approve' ? 'pi pi-check-circle' : 'pi pi-replay'} />
                             </span>
-                            <h3 id="approve-manual-confirm-title">
-                                {pendingAction === 'approve' ? 'Confirm approval' : 'Confirm send back'}
-                            </h3>
-                        </div>
-                        <div className="approve-manual-confirm-content">
-                            {pendingAction === 'approve'
-                                ? `Approve ${manualName}? It goes to the next approval step, or is released if this is the last one.`
-                                : 'This manual will go back to the author with your comment, so they can make the changes and send it for approval again. Do you want to continue?'}
+                            <div className="approve-manual-confirm-text">
+                                <h3 id="approve-manual-confirm-title">
+                                    {pendingAction === 'approve' ? 'Approve this manual?' : 'Send this manual back?'}
+                                </h3>
+                                <p id="approve-manual-confirm-text" className="approve-manual-confirm-content">
+                                    {pendingAction === 'approve'
+                                        ? 'It moves on to the next approval step. If yours is the last step, the manual is released.'
+                                        : 'This manual will go back to the author with your comment, so they can make the changes and send it for approval again.'}
+                                </p>
+                            </div>
                         </div>
                         <div className="approve-manual-confirm-actions">
                             <Button label="Cancel" className="approve-manual-confirm-cancel" onClick={() => setPendingAction(null)} />
                             <Button
                                 label={pendingAction === 'approve' ? 'Approve' : 'Send back'}
+                                icon={pendingAction === 'approve' ? 'pi pi-check' : 'pi pi-replay'}
                                 className={pendingAction === 'approve' ? 'approve-manual-confirm-approve' : 'approve-manual-confirm-sendback'}
                                 onClick={submitConfirmedAction}
+                                autoFocus
                             />
                         </div>
                     </div>

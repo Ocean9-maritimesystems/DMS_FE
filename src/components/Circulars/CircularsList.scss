@@ -845,6 +845,20 @@
         vertical-align: top;
     }
 
+    /* The sorted column (Log Date) is not boxed or shaded: same look as the other columns. */
+    .p-datatable-thead > tr > th.p-sortable-column.p-highlight,
+    .p-datatable-thead > tr > th.p-sortable-column:focus {
+        box-shadow: none !important;
+        outline: 0 !important;
+        background: #f5f8fb !important;
+    }
+    .p-datatable-tbody > tr > td {
+        box-shadow: none !important;
+        outline: 0 !important;
+        border-left: 0 !important;
+        border-right: 0 !important;
+    }
+
     /* Remarks (last column): the full text, wrapped onto more lines, never cut with "…". */
     .p-datatable-tbody > tr > td:last-child {
         white-space: pre-wrap !important;

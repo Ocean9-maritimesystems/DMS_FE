@@ -111,11 +111,11 @@ const CircularsLogDetails: React.FC<CircularsLogProps> = ({ selectedCIR_MasterID
                 }
             >
                 <Column field="Logdate" header="Log Date" body={(row: CircularsLogData) => formatDate(row.Logdate)} sortable
-                    style={{ width: '150px' }} bodyStyle={{ whiteSpace: 'nowrap' }} />
+                    style={{ width: '175px' }} bodyStyle={{ whiteSpace: 'nowrap' }} />
                 <Column field="UserId" header="User ID" sortable style={{ width: '90px' }} body={cell('UserId')} />
                 <Column field="UserName" header="User Name" style={{ width: '130px' }} body={cell('UserName')} />
                 <Column field="UserRole" header="User Role" style={{ width: '110px' }} body={cell('UserRole')} />
-                <Column field="Activity" header="Activity" style={{ width: '170px' }} body={cell('Activity')} />
+                <Column field="Activity" header="Activity" style={{ width: '190px' }} body={cell('Activity')} />
                 <Column field="Remarks" header="Remarks"
                     bodyStyle={{ whiteSpace: 'pre-wrap', overflowWrap: 'anywhere', overflow: 'visible', textOverflow: 'clip' }}
                     body={(row: CircularsLogData) => row.Remarks || '–'} />

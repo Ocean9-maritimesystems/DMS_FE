@@ -352,3 +352,35 @@
 .approve-manual-body { padding: 1rem 1.25rem 0.75rem; }
 .approve-manual-body .am-summary { margin-bottom: 1rem; padding: 10px 12px; }
 .approve-manual-actions { padding: 0.65rem 1.25rem; }
+
+/* Confirm approve / send back: icon on the left, question and explanation beside it, no divider; green for approve,
+   red for send back. */
+.approve-manual-confirm-popup {
+    width: min(420px, calc(100vw - 2rem));
+    padding: 1.375rem 1.5rem 1.25rem;
+
+    .approve-manual-confirm-header {
+        align-items: flex-start;
+        gap: 1rem;
+        padding-bottom: 0;
+        border-bottom: 0;
+    }
+
+    .approve-manual-confirm-text {
+        min-width: 0;
+
+        h3 { font-size: 1.075rem; line-height: 1.35; margin: 0.125rem 0 0; }
+    }
+
+    .approve-manual-confirm-content {
+        margin: 0.4rem 0 0;
+        padding-top: 0;
+        font-size: 0.925rem;
+        line-height: 1.55;
+    }
+
+    .approve-manual-confirm-actions { margin-top: 1.375rem; }
+
+    &.is-approve .approve-manual-confirm-icon { background: rgba(22, 163, 74, 0.12); color: #16a34a; }
+    &.is-sendback .approve-manual-confirm-icon { background: rgba(220, 38, 38, 0.1); color: #dc2626; }
+}

@@ -6,7 +6,7 @@ import { useEffect, useState } from 'react';
  *   'grid'  the matching manuals show as a list in place of the tree
  *
  * Default for everyone: REACT_APP_MANUAL_LINK_VIEW in .env (tree | grid, default tree).
- * Each user can change it under Settings (gear icon in the header); their choice is kept in this browser.
+ * Each user changes it on the Manuals page (tree / list buttons in the "Showing:" bar); their choice is kept in this browser.
  */
 export type ManualLinkView = 'tree' | 'grid';
 

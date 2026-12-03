@@ -135,7 +135,8 @@
 .other-documents-dashboard {
     --od-gap: 14px;
     --od-radius: 10px;
-    --od-height: calc(100vh - 160px);
+    /* Fits the window under the app header with no page scroll bar (each panel scrolls on its own). */
+    --od-height: calc(100vh - 196px);
     display: flex;
     flex-direction: column;
     gap: var(--od-gap);
@@ -915,11 +916,71 @@ main.dashboard-main:has(> .other-documents-dashboard) {
     max-width: none !important;
     padding-left: 16px !important;
     padding-right: 16px !important;
+    padding-bottom: 12px !important;
 }
 
 /* Folder dialog: the office roles picker. */
 .vd-dialog {
-    .vd-roles { width: 100%; }
-    .vd-roles .p-multiselect-label { display: flex; flex-wrap: wrap; gap: 4px; }
+    .vd-roles__head { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; margin-bottom: 6px; }
+    .vd-roles__label { font-weight: 600; font-size: 0.85rem; color: var(--text-color, #334155); }
+    .vd-roles__clear {
+        border: 0; background: none; padding: 0; cursor: pointer;
+        color: var(--primary-color, #2563eb); font-size: 0.78rem; font-weight: 600;
+        &:hover { text-decoration: underline; }
+    }
+
+    /* Role chips: grey outline = not chosen, blue = chosen. */
+    .vd-roles { display: flex; flex-wrap: wrap; gap: 6px; }
+    .vd-role {
+        display: inline-flex; align-items: center; gap: 5px;
+        padding: 4px 10px; border-radius: 999px;
+        border: 1px solid var(--border-color, #d5dde7);
+        background: var(--surface-card, #fff);
+        color: var(--text-color, #334155);
+        font-size: 0.8rem; line-height: 1.3; cursor: pointer;
+        transition: background 0.12s, border-color 0.12s, color 0.12s;
+
+        i { font-size: 0.65rem; color: var(--text-muted, #94a3b8); }
+        &:hover { border-color: var(--primary-color, #2563eb); }
+        &:focus-visible { outline: 2px solid var(--primary-color, #2563eb); outline-offset: 1px; }
+
+        &.is-on {
+            background: color-mix(in srgb, var(--primary-color, #2563eb) 12%, transparent);
+            border-color: var(--primary-color, #2563eb);
+            color: var(--primary-color, #1d4ed8);
+            font-weight: 600;
+            i { color: inherit; }
+        }
+    }
+
+    .vd-roles__note {
+        display: flex; align-items: flex-start; gap: 6px; margin-top: 8px;
+        padding: 6px 10px; border-radius: 6px;
+        background: color-mix(in srgb, #64748b 8%, transparent);
+        color: var(--text-muted, #64748b); font-size: 0.78rem; line-height: 1.4;
+        i { font-size: 0.75rem; margin-top: 2px; }
+        &.is-limited { background: color-mix(in srgb, #d97706 10%, transparent); color: #92400e; }
+    }
+
     .vd-roles-note { display: flex; align-items: baseline; gap: 6px; margin: 4px 0 0; }
+}
+
+/* New document dialog: fits the window, the form scrolls and the footer (Cancel / Save document) stays in view. */
+.p-dialog.vd-dialog--doc {
+    max-height: 92vh;
+
+    .p-dialog-content { overflow-y: auto; padding: 0.875rem 1.25rem 1rem; }
+    .feature-form { gap: 10px 16px; }
+    .feature-form label { font-size: 0.8rem; }
+    .vd-note { margin-top: 6px; padding: 6px 10px; font-size: 0.8rem; }
+    .p-inputtextarea { min-height: 2.6rem; }
+
+    .p-dialog-footer {
+        padding: 0.75rem 1.25rem;
+        border-top: 1px solid var(--border-color, #e2e8f0);
+        background: var(--surface-ground, #f8fafc);
+
+        .vd-dialog-actions { margin-top: 0; }
+        .p-button { margin: 0; }
+    }
 }
